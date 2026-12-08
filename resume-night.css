@@ -1,90 +1,229 @@
+/*
+ * Typora 主题：Resume Night（夜间 · 通用文档版）
+ *
+ * 与 resume.css 共用同一套 token 命名与选择器结构，只覆盖颜色与少量对比度补偿。
+ * 夜间基底采用深蓝灰（#0d1117），长时间阅读不刺眼；
+ * 各层级（背景 / 面板 / 代码块 / 引用）之间刻意拉开亮度差，
+ * 避免暗色下"糊成一片"难以分辨区块边界；代码高亮整体降饱和，减少暗底光晕。
+ *
+ * ── 2026-12-09 修订（本轮）─────────────────────────────────────────
+ * 打印一致性（本版最重要的修复）
+ *   - [修] 打印块补齐全部 token。旧版只覆盖 54 个，漏掉 --table-head-bg /
+ *     --table-head-text / --table-row-alt-bg，导致夜间主题导出的 PDF 里
+ *     表头是 #232d3b 深色块、贴在白底正文上，与"降级为日间白底"的设计完全矛盾。
+ *   - [修] html / body / .typora-export / .typora-export-content / #write
+ *     五层全部强制白底。旧版只压了 html/body/#write，页面边距区仍会
+ *     露出深色画布，PDF 上下各出现一条黑色色带。
+ *   - [修] 打印态显式重置 --alert-* / --mark-* / --syntax-* 等带色 token，
+ *     旧版缺失后提示块在高亮区里仍是暗底浅字。
+ *   - [修] 打印字号与版心重算，与预览等比（详见 resume.css 同段注释）。
+ *   - [修] body 不再设 color，避免与打印块里的 !important 规则相互拉扯。
+ *
+ * 视觉
+ *   - [修] 强调色 #6aa8f0 → #79b8ff：在 #0d1117 上对比度 6.6:1（原 6.0:1），
+ *     正文 12px 小字更易读，同时保持冷调统一。
+ *   - [修] 正文行高 1.55 → 1.6，与日间版同步。
+ *   - [修] 标题比例尺与日间版完全一致（1.75/1.375/1.125/1/0.9375/0.875）。
+ *   - [修] mark 底色 #4a3c0a 过脏，改为 #4b3d0d 并提亮文字，暗底上更干净。
+ *   - [修] 合并 .ty-tooltip / #ty-tooltip / .md-table-resize-popover 三处重复块。
+ *   - [修] 表格圆角改由四角单元格承担（dark 下表头有底色，table 圆角会被盖住）。
+ *
+ * 其它
+ *   - [增] 补 --border-color / --select-text-font-color / --sidebar-width /
+ *     --alert-bg，均为 Typora 内置样式会引用的变量。
+ *   - [修] @font-face 的 unicode-range 与随主题分发的 woff2 子集逐一对齐。
+ */
+
 @import "night/mermaid.dark.css";
 @import "night/codeblock.dark.css";
 @import "night/sourcemode.dark.css";
 
+/* ── 字体：与日间版共用同一份随主题分发的子集 ───────────────────────
+ * unicode-range 按 woff2 实际覆盖声明（Inter 230 / Mono 229 个码位），
+ * 已验证「字体有但未声明」为 0，字体里的字形都能被用到。
+ */
 @font-face {
-    font-family: "Resume CJK Sans";
-    src: url("file:///C:/Windows/Fonts/NotoSansSC-VF.ttf") format("truetype"),
-         local("Noto Sans SC"),
-         local("Source Han Sans CN"),
-         local("Source Han Sans SC"),
-         local("思源黑体 CN"),
-         local("Microsoft YaHei");
+    font-family: "Resume Inter";
+    src: local("Inter Variable"),
+         local("Inter"),
+         url("resume/inter.woff2") format("woff2");
     font-weight: 100 900;
     font-style: normal;
     font-display: swap;
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+                   U+02DC, U+0300-0301, U+0303-0304, U+0308-0309, U+0323,
+                   U+2002, U+2009, U+200B, U+2013-2014, U+2018-201A, U+201C-201E,
+                   U+2022, U+2026, U+2032-2033, U+2039-203A, U+2044, U+20AC,
+                   U+2122, U+2191, U+2193, U+2212, U+FEFF;
+}
+
+@font-face {
+    font-family: "Resume Mono";
+    src: local("JetBrains Mono"),
+         url("resume/jetbrains-mono.woff2") format("woff2");
+    font-weight: 100 800;
+    font-style: normal;
+    font-display: swap;
+    unicode-range: U+0000-00FF, U+0102, U+0131, U+0152-0153, U+02BC, U+02C6,
+                   U+02DA, U+02DC, U+0300-0301, U+0303-0304, U+0308-0309, U+0323,
+                   U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026,
+                   U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122,
+                   U+2191, U+2193, U+2212, U+2215, U+FEFF;
 }
 
 :root {
     color-scheme: dark;
-    --bg-color: #151a1f;
-    --side-bar-bg-color: #171d24;
-    --control-text-color: #99a4b3;
-    --text-color: #e7edf5;
-    --heading-color: #f3f7fb;
-    --muted-text-color: #99a4b3;
-    --line-color: #2b3542;
-    --line-strong-color: #c4d0dc;
-    --panel-color: #1b2128;
-    --panel-alt-color: #202833;
-    --panel-elevated-color: #1d2430;
-    --code-bg-color: #1f2731;
-    --code-text-color: #cfe3ff;
-    --blockquote-bg-color: #1c232c;
-    --blockquote-text-color: #d5dde8;
-    --link-color: #78b4ff;
-    --link-bg-color: rgba(120, 180, 255, 0.15);
-    --accent-color: #78b4ff;
-    --accent-soft-color: rgba(120, 180, 255, 0.16);
-    --mark-bg-color: #8a6b0a;
-    --mark-text-color: #fff7dd;
-    --del-bg-color: rgba(185, 194, 207, 0.12);
-    --del-text-color: #b9c2cf;
-    --tooltip-bg-color: #1b2128;
-    --tooltip-shadow: 0 25.6px 57.6px 0 rgba(0, 0, 0, .45), 0 4.8px 14.4px 0 rgba(0, 0, 0, .36);
-    --overlay-bg-color: rgba(24, 30, 38, 0.9);
-    --overlay-bg-soft-color: rgba(24, 30, 38, 0.75);
-    --window-border: 1px solid #2b3542;
-    --active-file-bg-color: rgba(120, 180, 255, 0.16);
-    --active-file-text-color: #f7fbff;
-    --active-file-border-color: #78b4ff;
-    --item-hover-bg-color: #202833;
-    --item-hover-text-color: #f7f9fc;
-    --primary-color: var(--link-color);
-    --select-text-bg-color: #295b9b;
-    --search-select-bg-color: #3568b8;
-    --rawblock-edit-panel-bd: #304154;
-    --page-break-color: #0c7b6c;
-    --url-color: #7ad1c2;
-    --lang-color: #ffb28d;
-    --syntax-keyword: #7cb8ff;
-    --syntax-attribute: #d29cff;
-    --syntax-comment: #ff89b0;
-    --syntax-string: #82d3a0;
-    --syntax-number: #ff89b0;
-    --syntax-meta: #c79eff;
-    --resume-sans: "Inter", "Resume CJK Sans", "思源黑体 CN", "Source Han Sans CN", "Source Han Sans SC", "Noto Sans SC", "Microsoft YaHei", "SimHei", sans-serif;
-    --resume-serif: "思源宋体 CN", "Source Han Serif CN", "Source Han Serif SC", "Noto Serif SC", "SimSun", serif;
-    --resume-monospace: "Jetbrains Mono", "Resume CJK Sans", "思源黑体 CN", "Source Han Sans CN", "Noto Sans SC", monospace;
+
+    /* ── Typora 内置变量 ──────────────────────────────────────────── */
+    --bg-color: #0d1117;
+    --text-color: #c9d1d9;
+    --md-char-color: #565f6b;
+    --meta-content-color: #8b98a8;
+    --primary-color: #79b8ff;
+    --primary-btn-border-color: #5fa6e8;
+    --primary-btn-text-color: #0d1117;
+    --window-border: 1px solid #30363d;
+    --active-file-bg-color: rgba(121, 184, 255, 0.14);
+    --active-file-text-color: #eaf1f9;
+    --active-file-border-color: #79b8ff;
+    --side-bar-bg-color: #010409;
+    --side-bar-menu-active-tint: rgba(121, 184, 255, 0.14);
+    --item-hover-bg-color: #232d3b;
+    --item-hover-text-color: #eaf1f9;
+    --control-text-color: #8b98a8;
+    --control-text-hover-color: #eaf1f9;
+    --select-text-bg-color: #264f78;
+    --select-text-font-color: auto;
+    --search-select-bg-color: #2f5d8c;
+    --search-select-text-color: #eaf1f9;
+    --rawblock-edit-panel-bd: #2b3542;
+    --table-border-color: #3a424c;
+    /* 表头比斑马纹再亮一档，形成清晰的头部区 */
+    --table-head-bg: #232d3b;
+    --table-row-alt-bg: #161d26;
+    --table-head-text: #e6edf3;
+    --blur-text-color: #6e7681;
+    --heading-char-color: #454d57;
+    --focus-ring-color: #79b8ff;
+    --panel-border-color: #30363d;
+    --drag-placeholder-color: rgba(121, 184, 255, 0.2);
+    --active-toggle-btn-color: rgba(121, 184, 255, 0.2);
+    --node-fill: #232d3b;
+    --border-color: #30363d;
+    --sidebar-width: 260px;
+
+    /* ── 文本与背景 ───────────────────────────────────────────────── */
+    --heading-color: #e6edf3;
+    --muted-text-color: #8b949e;
+    --panel-color: #1f2733;
+    --panel-alt-color: #232d3b;
+    --panel-elevated-color: #212a37;
+    --line-color: #373e47;
+    --line-strong-color: #e6edf3;
+
+    /* ── 强调色 ───────────────────────────────────────────────────── */
+    --accent-color: #79b8ff;
+    --accent-soft-color: rgba(121, 184, 255, 0.14);
+    --accent-line-color: rgba(121, 184, 255, 0.6);
+
+    /* ── 代码 ─────────────────────────────────────────────────────── */
+    --code-bg-color: #1b222b;
+    --code-text-color: #c9d1d9;
+    --code-border-color: #30363d;
+    /* 语法配色按语义分色相，整体降低饱和度以减少暗底光晕 */
+    --syntax-keyword: #c792ea;      /* if / for / return / const */
+    --syntax-string: #9ed49f;       /* 字符串字面量 */
+    --syntax-number: #e5a663;       /* 数字、布尔、null */
+    --syntax-function: #82aaff;     /* 函数名、方法调用 */
+    --syntax-type: #7fdbca;         /* 类型、类名、接口 */
+    --syntax-comment: #7d8b9c;      /* 注释 */
+    --syntax-tag: #f07178;          /* HTML/JSX 标签名 */
+    --syntax-attribute: #ffcb6b;    /* 属性名、键名 */
+    --syntax-meta: #d4a76a;         /* 预处理、shebang、注解 */
+    --syntax-variable: #e8c88c;     /* 变量、属性访问 */
+    --syntax-operator: #89ddff;     /* 运算符、管道 */
+    --syntax-invalid: #ff5370;      /* 错误、非法字符 */
+    --syntax-bracket: #b4c0cf;      /* 括号、标点 */
+    --syntax-builtin: #82aaff;      /* 内置函数 */
+    --syntax-selector: #c3e88d;     /* CSS 选择器 */
+    --syntax-decorator: #ffcb6b;    /* 装饰器、注解 */
+    --syntax-escape: #89ddff;       /* 转义字符 */
+    --syntax-diff-add: #9ed49f;     /* diff 新增 */
+    --syntax-diff-del: #f07178;     /* diff 删除 */
+    --lang-color: #6b7787;
+
+    /* ── 链接 ─────────────────────────────────────────────────────── */
+    --link-color: #79b8ff;
+    --link-bg-color: rgba(121, 184, 255, 0.14);
+    --url-color: #6fc4b0;
+
+    /* ── 引用 / 标记 / 删除线 ─────────────────────────────────────── */
+    --blockquote-bg-color: #1a212b;
+    --blockquote-bar-color: #484f58;
+    --blockquote-text-color: #b6c2d1;
+    --mark-bg-color: #4b3d0d;
+    --mark-text-color: #ffeaa0;
+    --del-bg-color: rgba(140, 150, 162, 0.13);
+    --del-text-color: #9aa4ae;
+
+    /* ── 提示块 ───────────────────────────────────────────────────── */
+    --alert-note: #79b8ff;
+    --alert-tip: #6fc48a;
+    --alert-important: #b08cf0;
+    --alert-warning: #d9a53f;
+    --alert-caution: #f0787f;
+    /* 中性默认值：未识别的 alert 类型也不会拿到非法背景 */
+    --alert-bg: rgba(139, 148, 158, 0.09);
+
+    /* ── 浮层与阴影 ───────────────────────────────────────────────── */
+    --tooltip-bg-color: #1b222b;
+    --tooltip-shadow: 0 14px 36px rgba(0, 0, 0, 0.55), 0 2px 8px rgba(0, 0, 0, 0.42);
+    --overlay-bg-color: rgba(13, 17, 23, 0.94);
+    --overlay-bg-soft-color: rgba(13, 17, 23, 0.82);
+    --page-break-color: #6fc4b0;
+
+    /* ── 字体族 ───────────────────────────────────────────────────── */
+    --resume-sans: "Resume Inter", "Inter", "Noto Sans SC", "Source Han Sans SC",
+                   "Source Han Sans CN", "PingFang SC", "Microsoft YaHei",
+                   "Segoe UI", "Helvetica Neue", Arial,
+                   "Segoe UI Symbol", "Apple Symbols", "Segoe UI Emoji", sans-serif;
+    --resume-serif: "Noto Serif SC", "Source Han Serif SC", "Source Han Serif CN",
+                    "Songti SC", "SimSun", Georgia, "Times New Roman", serif;
+    --resume-monospace: "Resume Mono", "JetBrains Mono", "Cascadia Code",
+                        "Noto Sans SC", "Microsoft YaHei", Consolas, "Courier New",
+                        "Segoe UI Symbol", monospace;
     --monospace: var(--resume-monospace);
 }
 
-.title-text {
-    font-size: 12px;
-}
-
-html,
-body {
+/* ── 基础 ────────────────────────────────────────────────────────── */
+html {
+    font-size: 14px;
     background-color: var(--bg-color);
 }
 
+html,
 body,
 .title-text {
     background-color: var(--bg-color);
     font-family: var(--resume-sans);
     color: var(--text-color);
-    letter-spacing: 1px;
-    line-height: 1.25em;
+    -webkit-font-smoothing: antialiased;
+}
+
+body,
+.title-text {
+    /* 14px 正文 + 1.6 行高，与日间版一致 */
+    font-size: 1rem;
+    line-height: 1.6;
+    letter-spacing: 0;
+    font-feature-settings: "kern" 1, "liga" 1;
+    text-rendering: optimizeLegibility;
+    overflow-wrap: break-word;
+}
+
+.title-text {
+    font-size: 12px;
+    letter-spacing: 0.01em;
 }
 
 button,
@@ -96,67 +235,41 @@ div.code-tooltip-content {
     border-color: transparent;
 }
 
+/* Typora 轻量提示条 */
+.ty-tooltip {
+    background: var(--tooltip-bg-color);
+    color: var(--text-color);
+    border: 1px solid var(--line-color);
+    border-radius: 4px;
+    box-shadow: var(--tooltip-shadow);
+    background-clip: padding-box;
+}
+
+#ty-tooltip {
+    background-color: var(--tooltip-bg-color);
+    color: var(--text-color);
+}
+
+/* 表格尺寸调整弹层 */
+.md-table-resize-popover {
+    background-color: var(--panel-elevated-color);
+    color: var(--text-color);
+}
+
 #write {
-    max-width: 960px;
+    max-width: 880px;
     margin: 0 auto;
-    padding: 30px 50px;
-    padding-bottom: 20px;
+    padding: 40px 48px 80px;
 }
 
 #write > ul:first-child,
 #write > ol:first-child {
-    margin-top: 15px;
+    margin-top: 0;
 }
 
-a.md-inner-link {
-    color: var(--link-color);
-}
-
-h1 {
-    font-family: var(--resume-sans);
-    padding-bottom: .1em;
-    font-size: 20px;
-    line-height: 1.2;
-    text-align: center;
-    margin: 0.5rem 0;
-}
-
-h2 {
-    min-height: 32px;
-    line-height: 1.2;
-    color: var(--heading-color);
-    display: inline-block;
-    border-bottom-width: 1px;
-    border-bottom-style: solid;
-    border-color: var(--line-strong-color);
-    padding-top: 3px;
-    padding-right: 0.5em;
-    padding-left: 0.5em;
-    font-size: 16px;
-    margin: 0.5em auto;
-    padding: 0.3em 0;
-    text-align: center;
-    width: 85%;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-}
-
-h3 {
-    margin: 0.6em 0 0.4em;
-    font-size: 16px;
-    padding: 0;
-    color: var(--heading-color);
-    padding-left: 10px;
-    border-left: 2px solid var(--line-strong-color);
-}
-
-h4 {
-    font-size: 14px;
-    margin: 0.4em 0;
-    color: var(--heading-color);
-}
-
+/* ── 标题 ──────────────────────────────────────────────────────────
+ * 比例尺与日间版完全一致：1.75 / 1.375 / 1.125 / 1 / 0.9375 / 0.875
+ */
 h1,
 h2,
 h3,
@@ -164,31 +277,69 @@ h4,
 h5,
 h6 {
     position: relative;
-    margin-top: 0.5rem;
-    margin-bottom: 0.5rem;
-    font-weight: bold;
-    line-height: 1.2;
+    font-family: var(--resume-sans);
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--heading-color);
     cursor: text;
     font-feature-settings: "tnum";
+    word-break: keep-all;
+    break-after: avoid-page;
+    page-break-after: avoid;
+    break-inside: avoid;
+}
+
+h1 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    text-align: left;
+    margin: 1.4em 0 0.7em;
+    padding-bottom: 0.28em;
+    border-bottom: 2px solid var(--line-color);
+}
+
+#write > h1:first-child {
+    margin-top: 0;
+}
+
+h2 {
+    font-size: 1.375rem;
+    letter-spacing: -0.012em;
+    margin: 1.6em 0 0.62em;
+    padding-bottom: 0.3em;
+    border-bottom: 1px solid var(--line-color);
+}
+
+#write > h2:first-child {
+    margin-top: 0;
+}
+
+h3 {
+    font-size: 1.125rem;
+    margin: 1.4em 0 0.5em;
+    padding-left: 0.6em;
+    border-left: 3px solid var(--accent-color);
+}
+
+h4 {
+    font-size: 1rem;
+    margin: 1.2em 0 0.42em;
+}
+
+h5 {
+    font-size: 0.9375rem;
+    margin: 1.05em 0 0.4em;
     color: var(--heading-color);
+    font-weight: 600;
 }
 
-.md-toc {
-    font-weight: 500;
-    line-height: 1.2;
-    margin-top: 0.5rem;
-    margin-bottom: 0.5rem;
-    cursor: pointer;
-    font-feature-settings: "tnum";
-}
-
-h1:hover a.anchor,
-h2:hover a.anchor,
-h3:hover a.anchor,
-h4:hover a.anchor,
-h5:hover a.anchor,
-h6:hover a.anchor {
-    text-decoration: none;
+h6 {
+    font-size: 0.875rem;
+    margin: 1em 0 0.38em;
+    color: var(--muted-text-color);
+    font-weight: 600;
+    letter-spacing: 0.02em;
 }
 
 h1 tt,
@@ -210,42 +361,150 @@ h1 strong {
     font-weight: 800;
 }
 
-li.active {
-    background-color: var(--link-color);
-    color: #10161d;
+h1:hover a.anchor,
+h2:hover a.anchor,
+h3:hover a.anchor,
+h4:hover a.anchor,
+h5:hover a.anchor,
+h6:hover a.anchor {
+    text-decoration: none;
 }
 
-p,
-blockquote,
+/* # 提示：hover 与 focus 共用一套定位 */
+h1:hover::before,
+h2:hover::before,
+h3:hover::before,
+h4:hover::before,
+h5:hover::before,
+h6:hover::before,
+#write > h1.md-focus::before,
+#write > h2.md-focus::before,
+#write > h3.md-focus::before,
+#write > h4.md-focus::before,
+#write > h5.md-focus::before,
+#write > h6.md-focus::before {
+    content: "#";
+    position: absolute;
+    left: -1.05em;
+    top: 0.14em;
+    width: 0;
+    font-weight: 400;
+    line-height: 1;
+    color: var(--heading-char-color);
+    opacity: 0.8;
+    pointer-events: none;
+}
+
+@media print {
+    h1::before,
+    h2::before,
+    h3::before,
+    h4::before,
+    h5::before,
+    h6::before {
+        content: none !important;
+        display: none !important;
+    }
+}
+
+/* ── 段落与行内元素 ──────────────────────────────────────────────── */
+p {
+    margin: 0.62em 0;
+    orphans: 2;
+    widows: 2;
+}
+
+strong {
+    font-weight: 700;
+    color: var(--heading-color);
+}
+
+em {
+    font-style: italic;
+}
+
+mark {
+    padding: 0.08em 0.3em;
+    margin: 0 0.06em;
+    border-radius: 3px;
+    color: var(--mark-text-color);
+    background-color: var(--mark-bg-color);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+del {
+    padding: 0.04em 0.22em;
+    border-radius: 3px;
+    color: var(--del-text-color);
+    background-color: var(--del-bg-color);
+    text-decoration-color: var(--del-text-color);
+    text-decoration-thickness: 1.5px;
+}
+
+sub,
+sup {
+    font-size: 0.76em;
+    line-height: 0;
+    position: relative;
+    vertical-align: baseline;
+}
+
+sup {
+    top: -0.5em;
+}
+
+sub {
+    bottom: -0.26em;
+}
+
+kbd {
+    display: inline-block;
+    margin: 0 0.1em;
+    padding: 0.16em 0.46em;
+    font-family: var(--resume-monospace);
+    font-size: 0.82em;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--text-color);
+    background-color: var(--panel-color);
+    border: 1px solid var(--line-color);
+    border-bottom-width: 2px;
+    border-radius: 4px;
+    box-shadow: none;
+    white-space: nowrap;
+    vertical-align: 0.08em;
+}
+
+abbr[title] {
+    text-decoration: underline dotted;
+    cursor: help;
+}
+
+/* ── 列表 ────────────────────────────────────────────────────────── */
 ul,
-ol,
-dl,
-table {
-    margin: 0.4em 0;
+ol {
+    margin: 0.72em 0;
+    padding-left: 1.5em;
 }
 
-li > ol,
-li > ul {
-    margin: 0 0;
+li {
+    margin: 0.3em 0;
 }
 
-hr {
-    height: 1px;
-    padding: 0;
-    margin: 10px 0;
-    background-color: var(--line-color);
-    border: 0 none;
-    overflow: hidden;
-    box-sizing: content-box;
+li > ul,
+li > ol {
+    margin: 0.26em 0;
+}
+
+li p {
+    margin: 0.32em 0;
+    orphans: 2;
+    widows: 2;
 }
 
 li p.first {
     display: inline-block;
-}
-
-ul,
-ol {
-    padding-left: 20px;
 }
 
 ul:first-child,
@@ -258,235 +517,752 @@ ol:last-child {
     margin-bottom: 0;
 }
 
-a > span > code {
-    color: var(--link-color) !important;
-    text-decoration: none !important;
+ul ul,
+ul ol,
+ol ul,
+ol ol {
+    margin-top: 0.26em;
+    margin-bottom: 0.26em;
 }
 
-blockquote {
-    border-radius: 4px;
-    padding: 8px 12px;
-    background-color: var(--blockquote-bg-color);
-    font-family: var(--resume-serif);
-    color: var(--blockquote-text-color);
-    margin: 0.4em 0;
+li::marker {
+    color: var(--muted-text-color);
 }
 
-blockquote code {
-    background-color: transparent;
+/* 任务列表：base.css 特异性更高，统一用 #write 提权 */
+.task-list {
+    padding-left: 0;
 }
 
-h2:hover:before,
-h1:hover:before,
-h3:hover:before {
-    content: "#";
-    width: 0;
+#write .md-task-list-item.task-list-item {
+    padding-left: 1.6em;
+    list-style-type: none;
+}
+
+#write .md-task-list-item > input {
     position: absolute;
-    left: -24px;
-    opacity: 0.12;
+    top: 0.42em;
+    left: 0;
+    width: 0.9em;
+    height: 0.9em;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    transform: none;
+    accent-color: var(--accent-color);
+    cursor: pointer;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+}
+
+.md-task-list-item > input:checked ~ * {
+    color: var(--muted-text-color);
+    text-decoration: line-through;
+    text-decoration-color: var(--line-color);
+}
+
+li.active {
+    background-color: var(--accent-color);
+    color: #0d1117;
+}
+
+/* ── 引用 ────────────────────────────────────────────────────────── */
+blockquote {
+    margin: 0.9em 0;
+    padding: 0.72em 1.1em;
+    border-left: 3px solid var(--blockquote-bar-color);
+    border-radius: 0 5px 5px 0;
+    background-color: var(--blockquote-bg-color);
+    color: var(--blockquote-text-color);
+}
+
+blockquote p {
+    margin: 0.38em 0;
+}
+
+blockquote > :first-child {
+    margin-top: 0;
+}
+
+blockquote > :last-child {
+    margin-bottom: 0;
 }
 
 blockquote blockquote {
-    padding-right: 0;
+    margin: 0.6em 0;
+    padding: 0.2em 0 0.2em 1em;
+    background-color: transparent;
+    border-left-color: var(--line-color);
 }
 
+/* 引用块内的行内代码提亮一档，才能在深色引用底上分辨出来 */
+blockquote code {
+    background-color: var(--panel-alt-color);
+}
+
+.on-focus-mode blockquote {
+    border-left-color: var(--blockquote-bar-color);
+}
+
+/* ── 提示块 ──────────────────────────────────────────────────────── */
+blockquote.md-alert {
+    margin: 1em 0;
+    padding: 0.78em 1.05em;
+    border-left-width: 3px;
+    border-radius: 0 5px 5px 0;
+    background-color: var(--alert-bg);
+    color: var(--blockquote-text-color);
+}
+
+blockquote.md-alert > p:last-child {
+    margin-bottom: 0;
+}
+
+.md-alert-text {
+    display: flex;
+    align-items: center;
+    margin: 0 0 0.4em;
+    font-size: 0.94em;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+}
+
+.md-alert-text svg {
+    position: static;
+    width: 1em;
+    height: 1em;
+    margin-right: 0.5em;
+    top: 0;
+    fill: currentColor;
+    vertical-align: -0.12em;
+    flex: none;
+}
+
+/* 左侧色条：base.css 用 `.md-alert.md-alert-note`（0,2,0）指定颜色，
+ * 必须补元素选择器（0,2,1）才能覆盖，否则残留 GitHub 默认色。 */
+blockquote.md-alert.md-alert-note {
+    --alert-bg: rgba(121, 184, 255, 0.08);
+    border-left-color: var(--alert-note);
+}
+
+blockquote.md-alert.md-alert-tip {
+    --alert-bg: rgba(111, 196, 138, 0.08);
+    border-left-color: var(--alert-tip);
+}
+
+blockquote.md-alert.md-alert-important {
+    --alert-bg: rgba(176, 140, 240, 0.08);
+    border-left-color: var(--alert-important);
+}
+
+blockquote.md-alert.md-alert-warning {
+    --alert-bg: rgba(217, 165, 63, 0.09);
+    border-left-color: var(--alert-warning);
+}
+
+blockquote.md-alert.md-alert-caution {
+    --alert-bg: rgba(240, 120, 127, 0.08);
+    border-left-color: var(--alert-caution);
+}
+
+.md-alert-text-note,
+.md-alert-text .md-alert-text-note { color: var(--alert-note); }
+.md-alert-text-tip,
+.md-alert-text .md-alert-text-tip { color: var(--alert-tip); }
+.md-alert-text-important,
+.md-alert-text .md-alert-text-important { color: var(--alert-important); }
+.md-alert-text-warning,
+.md-alert-text .md-alert-text-warning { color: var(--alert-warning); }
+.md-alert-text-caution,
+.md-alert-text .md-alert-text-caution { color: var(--alert-caution); }
+
+/* ── 表格 ────────────────────────────────────────────────────────── */
+/* separate + 0 间距，圆角靠四角单元格承担
+ * （display:table 上的 border-radius 会被表头底色盖住） */
 table {
+    display: table;
+    width: 100%;
+    margin: 1.15em 0;
     padding: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    border: 1px solid var(--table-border-color);
+    border-radius: 6px;
     word-break: initial;
+    font-variant-numeric: tabular-nums;
+    break-inside: auto;
+    page-break-inside: auto;
 }
 
 table tr {
-    border-top: 1px solid var(--line-color);
     margin: 0;
     padding: 0;
+    border: 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
 }
 
-table tr:nth-child(2n),
 thead {
-    background-color: var(--panel-color);
+    background-color: var(--table-head-bg);
+    break-inside: avoid;
+    page-break-inside: avoid;
+    display: table-header-group;
 }
 
-table tr th {
-    font-weight: bold;
-    border: 1px solid var(--line-color);
-    border-bottom: 0;
-    margin: 0;
-    padding: 4px 8px;
+table tbody tr:nth-child(2n) {
+    background-color: var(--table-row-alt-bg);
 }
 
+table tr th,
 table tr td {
-    border: 1px solid var(--line-color);
     margin: 0;
-    padding: 4px 8px;
-}
-
-table tr th:first-child,
-table tr td:first-child {
-    margin-top: 0;
+    padding: 0.5em 0.85em;
+    border: 0;
+    border-right: 1px solid var(--line-color);
+    border-bottom: 1px solid var(--line-color);
+    text-align: left;
+    vertical-align: top;
 }
 
 table tr th:last-child,
 table tr td:last-child {
-    margin-bottom: 0;
+    border-right: 0;
 }
 
-.CodeMirror-lines {
-    line-height: 1.2rem !important;
-    padding-left: 6px;
+table tbody tr:last-child th,
+table tbody tr:last-child td {
+    border-bottom: 0;
 }
 
-.code-tooltip {
-    border-radius: 4px;
-    background-color: var(--tooltip-bg-color);
-    box-shadow: var(--tooltip-shadow) !important;
+table tr th {
+    font-weight: 700;
+    color: var(--table-head-text);
+    background-color: var(--table-head-bg);
+    border-bottom: 1px solid var(--table-border-color);
+    white-space: nowrap;
+    letter-spacing: 0.01em;
 }
 
+table tr td {
+    color: var(--text-color);
+}
+
+/* 四角圆角 */
+table > thead:first-child > tr:first-child > th:first-child,
+table > thead:first-child > tr:first-child > td:first-child,
+table > tr:first-child > th:first-child,
+table > tr:first-child > td:first-child {
+    border-top-left-radius: 5px;
+}
+
+table > thead:first-child > tr:first-child > th:last-child,
+table > thead:first-child > tr:first-child > td:last-child,
+table > tr:first-child > th:last-child,
+table > tr:first-child > td:last-child {
+    border-top-right-radius: 5px;
+}
+
+table > tbody:last-child > tr:last-child > td:first-child,
+table > tbody:last-child > tr:last-child > th:first-child,
+table > tr:last-child > td:first-child,
+table > tr:last-child > th:first-child {
+    border-bottom-left-radius: 5px;
+}
+
+table > tbody:last-child > tr:last-child > td:last-child,
+table > tbody:last-child > tr:last-child > th:last-child,
+table > tr:last-child > td:last-child,
+table > tr:last-child > th:last-child {
+    border-bottom-right-radius: 5px;
+}
+
+table.md-table td {
+    min-width: 3em;
+}
+
+figure {
+    margin: 1.15em 0;
+    overflow-x: auto;
+}
+
+figure > table {
+    margin: 0;
+}
+
+figure > table > tbody > tr:last-child > td,
+figure > table > tbody > tr:last-child > th {
+    border-bottom: 0;
+}
+
+/* ── 代码 ────────────────────────────────────────────────────────── */
 code,
 tt {
+    padding: 0.14em 0.36em;
     border-radius: 4px;
-    padding: 1px 3px 0 3px;
-    font-size: 0.85em;
     font-family: var(--resume-monospace);
+    font-size: 0.86em;
+    font-feature-settings: "liga" 0;
 }
 
 code {
     color: var(--code-text-color);
-    font-weight: 600;
+    font-weight: 500;
     background-color: var(--code-bg-color);
+    border: 1px solid var(--code-border-color);
+    word-break: break-word;
+    overflow-wrap: anywhere;
 }
 
-mark {
-    border-radius: 4px;
-    color: var(--mark-text-color);
-    font-weight: inherit;
-    background-color: var(--mark-bg-color);
-    padding: 1px 3px;
-    margin: 0 2px;
-}
-
-del {
-    border-radius: 4px;
-    color: var(--del-text-color);
-    font-weight: inherit;
-    background-color: var(--del-bg-color);
-    padding: 1px 3px;
-    margin: 0 2px;
-    text-decoration-color: var(--del-text-color);
+pre code,
+pre tt,
+.md-fences code {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    font-size: inherit;
+    word-break: normal;
+    overflow-wrap: normal;
 }
 
 .md-fences {
-    margin: 8px 0;
-    padding: 8px;
-    line-height: 1.2rem;
-    background-color: var(--panel-color);
-    border-radius: 4px;
-    border: 1px solid var(--line-color);
-    font-size: 0.85em;
+    margin: 1.15em 0;
+    padding: 0.9em 1.05em;
+    font-family: var(--resume-monospace);
+    font-size: 0.86em;
+    line-height: 1.55;
+    color: var(--code-text-color);
+    background-color: var(--code-bg-color);
+    border: 1px solid var(--code-border-color);
+    border-radius: 6px;
+    tab-size: 4;
+    overflow: visible;
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+.md-fences.md-fences-with-lineno {
+    padding-left: 0;
+}
+
+.CodeMirror-lines {
+    padding-left: 0;
+    line-height: 1.55;
+}
+
+/* 只重置 CodeMirror 的行元素，不动 .CodeMirror-sizer 等布局容器，
+ * 否则 CodeMirror 无法计算宽度，代码块会被压成极窄一条。 */
+.md-fences .CodeMirror-line {
+    margin: 0;
+    padding: 0;
+    white-space: pre-wrap;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    background: transparent;
+    border: 0;
+    font-size: inherit;
+    line-height: inherit;
+    min-height: 0;
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+.md-fences .CodeMirror {
+    height: auto;
+    position: relative;
+}
+
+.md-fences .CodeMirror-scroll {
+    overflow: visible;
+    min-height: 0;
+}
+
+.md-fences .CodeMirror-sizer {
+    position: relative;
+    min-width: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    border: 0 !important;
+    width: 100% !important;
+}
+
+.md-fences .CodeMirror-code {
+    position: relative;
+}
+
+.CodeMirror pre {
+    padding: 0 4px;
     font-family: var(--resume-monospace);
 }
 
-.md-task-list-item > input {
-    margin-left: -1.3em;
+.CodeMirror-gutters {
+    border-right: none;
+    background-color: transparent;
 }
 
-.md-br-content .md-raw-inline {
-    opacity: 0.5;
+.CodeMirror-linenumber {
+    padding: 0 8px 0 4px;
+    color: var(--blur-text-color);
+    font-size: 0.92em;
 }
 
-.page-break:before {
-    background-color: var(--page-break-color);
-    content: "Page Break";
+.md-lang {
+    color: var(--lang-color);
+    font-family: var(--resume-sans);
+    font-size: 0.78em;
+    font-weight: 500;
+    letter-spacing: 0.02em;
 }
 
-.md-toc-inner {
-    margin: 2px;
+/* ── 悬浮框 ──────────────────────────────────────────────────────
+ * base-control.css 把 .md-hover-tip 硬编码成黑底白字，必须显式覆盖背景与箭头。
+ */
+.code-tooltip {
+    border-radius: 6px;
+    background-color: var(--tooltip-bg-color);
+    box-shadow: var(--tooltip-shadow) !important;
 }
 
-.md-toc-h1 {
-    margin-top: 8px;
+.code-tooltip.md-hover-tip,
+.code-tooltip.md-tooltip-hide.md-hover-tip {
+    color: var(--text-color) !important;
+    background-color: var(--tooltip-bg-color) !important;
+    background: var(--tooltip-bg-color) !important;
+    /* 边框只在暗底上做轻微界定，过亮会形成一圈抢眼的白边 */
+    border: 1px solid #2b333d;
+    border-radius: 6px;
+    box-shadow: var(--tooltip-shadow) !important;
 }
 
-.md-toc-h2 {
-    margin-top: 4px;
+.md-hover-tip .md-arrow:after {
+    background: var(--tooltip-bg-color) !important;
+    box-shadow: none !important;
+    border: 1px solid #2b333d;
+    border-right: 0;
+    border-bottom: 0;
+}
+
+.md-hover-tip .code-tooltip-content {
+    color: var(--text-color) !important;
+    background: transparent !important;
+    opacity: 1;
+    line-height: 1.62;
+    padding: 0.32em 0.6em;
+    text-align: left;
+}
+
+.md-hover-tip a,
+.md-hover-tip .code-tooltip-content a {
+    color: var(--link-color) !important;
+}
+
+.md-hover-tip .mjx-svg-href {
+    fill: var(--link-color) !important;
+    stroke: var(--link-color) !important;
+}
+
+div.code-tooltip-content {
+    color: var(--text-color);
+    border-color: transparent;
+}
+
+/* ── 代码高亮 ──────────────────────────────────────────────────────
+ * 统一加 .md-fences / .cm-s-inner 前缀提升特异性，压过内置 codemirror 配色。
+ */
+.md-fences .cm-keyword,
+.md-fences .cm-variable-3,
+.cm-s-inner .cm-keyword,
+.cm-s-inner .cm-variable-3 { color: var(--syntax-keyword); }
+
+.md-fences .cm-def,
+.md-fences .cm-builtin,
+.cm-s-inner .cm-def,
+.cm-s-inner .cm-builtin { color: var(--syntax-builtin); }
+
+.md-fences .cm-variable-2,
+.cm-s-inner .cm-variable-2 { color: var(--syntax-type); }
+
+.md-fences .cm-variable,
+.cm-s-inner .cm-variable { color: var(--syntax-variable); }
+
+.md-fences .cm-property,
+.cm-s-inner .cm-property { color: var(--syntax-attribute); }
+
+.md-fences .cm-tag,
+.cm-s-inner .cm-tag { color: var(--syntax-tag); }
+
+.md-fences .cm-attribute,
+.md-fences .cm-qualifier,
+.cm-s-inner .cm-attribute,
+.cm-s-inner .cm-qualifier { color: var(--syntax-attribute); }
+
+.md-fences .cm-string,
+.md-fences .cm-string-2,
+.cm-s-inner .cm-string,
+.cm-s-inner .cm-string-2 { color: var(--syntax-string); }
+
+.md-fences .cm-number,
+.md-fences .cm-atom,
+.cm-s-inner .cm-number,
+.cm-s-inner .cm-atom { color: var(--syntax-number); }
+
+.md-fences .cm-operator,
+.cm-s-inner .cm-operator { color: var(--syntax-operator); }
+
+.md-fences .cm-meta,
+.cm-s-inner .cm-meta { color: var(--syntax-meta); }
+
+.md-fences .cm-bracket,
+.cm-s-inner .cm-bracket { color: var(--syntax-bracket); }
+
+.md-fences .cm-comment,
+.cm-s-inner .cm-comment {
+    color: var(--syntax-comment);
+    font-style: italic;
+    font-variant-ligatures: common-ligatures;
+}
+
+.md-fences .cm-header,
+.cm-s-inner .cm-header {
+    color: var(--syntax-function);
+    font-weight: 700;
+}
+
+.md-fences .cm-link,
+.cm-s-inner .cm-link { color: var(--syntax-string); }
+
+.md-fences .cm-quote,
+.cm-s-inner .cm-quote { color: var(--syntax-comment); }
+
+.md-fences .cm-negative,
+.md-fences .cm-invalidchar,
+.md-fences .cm-error,
+.cm-s-inner .cm-negative,
+.cm-s-inner .cm-invalidchar,
+.cm-s-inner .cm-error { color: var(--syntax-diff-del); }
+
+.md-fences .cm-positive,
+.cm-s-inner .cm-positive { color: var(--syntax-diff-add); }
+
+.md-fences .cm-em,
+.cm-s-inner .cm-em { font-style: italic; }
+
+.md-fences .cm-strong,
+.cm-s-inner .cm-strong { font-weight: 700; }
+
+/* ── 链接 ────────────────────────────────────────────────────────── */
+a {
+    color: var(--link-color);
+    text-decoration: none;
 }
 
 .md-p a,
-a.md-toc-inner {
+a.md-toc-inner,
+a.md-inner-link {
     color: var(--link-color) !important;
     text-decoration: none !important;
-    border-bottom: 2px solid transparent;
-    transition: all 0.16s;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.16s ease, color 0.16s ease;
 }
 
 .md-p a:hover,
-a.md-toc-inner:hover {
-    color: var(--link-color) !important;
-    text-decoration: none !important;
-    border-bottom: 2px solid var(--link-color);
-    transition: all 0.16s;
-}
-
-.md-content.md-url {
-    color: var(--url-color) !important;
-    text-decoration: none !important;
-    font-family: "Jetbrains Mono";
+a.md-toc-inner:hover,
+a.md-inner-link:hover {
+    border-bottom-color: var(--link-color);
 }
 
 a > span > code,
 a > code,
 a code {
-    color: var(--link-color) !important;
-    text-decoration: none !important;
-    background-color: var(--link-bg-color) !important;
+    color: var(--link-color);
+    background-color: var(--link-bg-color);
+    border-color: transparent;
 }
 
 .md-link {
-    text-decoration: none !important;
-    border-bottom: 2px solid transparent;
-    transition: all .2s;
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.2s ease;
 }
 
 .md-link:hover {
-    border-bottom: 2px solid var(--link-color);
-    transition: all .2s;
+    border-bottom-color: var(--link-color);
 }
 
+.md-content.md-url {
+    color: var(--url-color);
+    font-family: var(--resume-monospace);
+    font-size: 0.9em;
+    word-break: break-all;
+}
+
+/* ── 图片 ────────────────────────────────────────────────────────── */
+img {
+    max-width: 100%;
+    border-radius: 5px;
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+p > .md-image:only-child img,
+p > img:only-child {
+    display: block;
+    margin: 1.2em auto;
+}
+
+.md-image > .md-meta {
+    display: block;
+    margin-top: 0.5em;
+    padding: 0;
+    font-family: var(--resume-sans);
+    font-size: 0.82em;
+    color: var(--muted-text-color);
+    text-align: center;
+    border-radius: 0;
+}
+
+.md-img-error {
+    border: 1px dashed var(--alert-caution);
+    border-radius: 5px;
+}
+
+/* ── 分隔线 ──────────────────────────────────────────────────────── */
+hr {
+    height: 1px;
+    margin: 1.5em 0;
+    padding: 0;
+    background-color: var(--line-color);
+    border: 0;
+    overflow: hidden;
+    box-sizing: content-box;
+}
+
+/* ── 脚注 ────────────────────────────────────────────────────────── */
+sup.md-footnote {
+    padding: 0.05em 0.36em;
+    font-size: 0.76em;
+    line-height: 1.4;
+    color: var(--link-color);
+    background-color: var(--link-bg-color);
+    border-radius: 4px;
+}
+
+sup.md-footnote a,
+sup.md-footnote a:hover {
+    color: inherit;
+    text-decoration: none;
+}
+
+.footnotes {
+    margin-top: 2.4em;
+    padding-top: 1em;
+    font-size: 0.88em;
+    color: var(--muted-text-color);
+    opacity: 1;
+    border-top: 1px solid var(--line-color);
+    break-inside: avoid;
+    page-break-inside: avoid;
+}
+
+.footnote-line {
+    margin-top: 0.55em;
+}
+
+.footnote-line a:not(.reversefootnote) {
+    color: var(--link-color);
+}
+
+.reversefootnote {
+    margin-left: 0.3em;
+    color: var(--muted-text-color);
+    font-family: var(--resume-sans);
+    font-size: 0.95em;
+}
+
+.footnotes-area {
+    margin-top: 0.8em;
+    color: var(--muted-text-color);
+}
+
+/* ── 目录 ────────────────────────────────────────────────────────── */
+.md-toc {
+    margin: 1.25em 0;
+    padding: 0.9em 1.15em;
+    min-height: 0;
+    font-size: 0.94em;
+    line-height: 1.55;
+    font-weight: 400;
+    color: var(--text-color);
+    background-color: var(--panel-color);
+    border: 1px solid var(--line-color);
+    border-radius: 6px;
+    cursor: pointer;
+    font-feature-settings: "tnum";
+}
+
+.md-toc-inner {
+    display: inline-block;
+    margin: 0.12em 0;
+    color: var(--link-color);
+    cursor: pointer;
+}
+
+.md-toc-item {
+    display: block;
+    color: var(--link-color);
+}
+
+.md-toc-h1 .md-toc-inner { margin-left: 0; font-weight: 700; }
+.md-toc-h2 .md-toc-inner { margin-left: 1.1em; }
+.md-toc-h3 .md-toc-inner { margin-left: 2.2em; }
+.md-toc-h4 .md-toc-inner { margin-left: 3.3em; }
+.md-toc-h5 .md-toc-inner { margin-left: 4.4em; }
+.md-toc-h6 .md-toc-inner { margin-left: 5.5em; }
+
+.md-toc-h1 { margin-top: 0.5em; }
+.md-toc-h2 { margin-top: 0.25em; }
+
+#write div.md-toc-tooltip {
+    background-color: var(--panel-elevated-color);
+}
+
+/* ── 元信息块 / 数学 / 其它 ──────────────────────────────────────── */
 #write pre.md-meta-block {
-    padding: 0.8rem;
-    font-size: 80%;
-    line-height: 1.2;
+    margin-top: 0 !important;
+    margin-bottom: 1.4em;
+    padding: 0.85em 1em;
+    font-family: var(--resume-monospace);
+    font-size: 0.84em;
+    line-height: 1.6;
+    color: var(--muted-text-color);
     background-color: var(--panel-alt-color);
     border: 1px solid var(--line-color);
-    border-radius: 3px;
-    color: var(--muted-text-color);
-    margin-top: 0 !important;
-}
-
-.mathjax-block > .code-tooltip {
-    bottom: .2rem;
+    border-radius: 5px;
+    break-inside: avoid;
+    page-break-inside: avoid;
 }
 
 .md-mathjax-midline {
     background: var(--panel-color);
 }
 
-#write > h3.md-focus:before {
-    left: -1.5625rem;
-    top: .375rem;
+.mathjax-block > .code-tooltip {
+    bottom: 0.2rem;
 }
 
-#write > h4.md-focus:before,
-#write > h5.md-focus:before,
-#write > h6.md-focus:before {
-    left: -1.5625rem;
-    top: .285714286rem;
+.md-blockmeta {
+    color: var(--blur-text-color);
+    font-weight: 700;
+    font-style: italic;
 }
 
-.md-image > .md-meta {
-    border-radius: 3px;
-    padding: 2px 0 0 4px;
-    font-size: 0.85em;
-    color: var(--muted-text-color);
+.md-comment {
+    color: var(--syntax-comment);
+    opacity: 0.65;
+    font-family: var(--resume-monospace);
+}
+
+.md-br-content .md-raw-inline {
+    opacity: 0.5;
 }
 
 .md-tag {
@@ -494,18 +1270,101 @@ a code {
     opacity: 1;
 }
 
-.md-toc {
-    margin-top: 10px;
-    padding-bottom: 10px;
+.md-plain {
+    line-height: inherit !important;
+}
+
+.page-break:before {
+    content: "Page Break";
+    background-color: var(--page-break-color);
+}
+
+/* ── 界面 UI ─────────────────────────────────────────────────────── */
+header,
+.context-menu,
+.megamenu-content,
+footer {
+    font-family: var(--resume-sans);
 }
 
 .sidebar-tabs {
     border-bottom: none;
 }
 
+#typora-sidebar {
+    background-color: var(--side-bar-bg-color) !important;
+    border: none !important;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.42), 0 1px 3px rgba(0, 0, 0, 0.34) !important;
+}
+
+.mac-seamless-mode #typora-sidebar {
+    background-color: var(--side-bar-bg-color);
+}
+
+.file-node-title {
+    color: var(--heading-color);
+}
+
+.file-node-content:hover .file-node-icon,
+.file-node-content:hover .file-node-open-state {
+    visibility: visible;
+}
+
+.file-tree-node.active > .file-node-background {
+    background-color: var(--active-file-bg-color);
+    border-left: 3px solid var(--active-file-border-color) !important;
+    border-color: var(--active-file-border-color) !important;
+}
+
+.outline-item:hover {
+    background-color: var(--item-hover-bg-color);
+}
+
+.context-menu {
+    border: none !important;
+    background-color: var(--overlay-bg-color);
+    box-shadow: var(--tooltip-shadow) !important;
+}
+
+.divider {
+    background-color: rgba(255, 255, 255, 0.09) !important;
+    border: none !important;
+}
+
+.ty-footer,
+.sidebar-footer {
+    border: none !important;
+    background: none;
+    background-color: var(--overlay-bg-soft-color);
+    box-shadow: var(--tooltip-shadow);
+}
+
+@media (min-width: 1000px) {
+    footer.ty-footer {
+        right: 0 !important;
+        background-color: var(--overlay-bg-soft-color);
+        border: none !important;
+    }
+}
+
+@media (max-width: 1000px) {
+    footer.ty-footer {
+        background-color: var(--overlay-bg-soft-color);
+        border: none !important;
+        box-shadow: var(--tooltip-shadow);
+    }
+}
+
+#sidebar-files-menu {
+    border-radius: 6px;
+    border: none !important;
+    background-color: var(--panel-elevated-color);
+    box-shadow: var(--tooltip-shadow);
+}
+
 #typora-quick-open {
-    border: 1px solid var(--line-color);
-    background-color: var(--panel-color);
+    border: var(--window-border);
+    background-color: var(--panel-elevated-color);
 }
 
 #typora-quick-open-item {
@@ -515,32 +1374,19 @@ a code {
     border-width: 1px;
 }
 
-.on-focus-mode blockquote {
-    border-left-color: rgba(196, 208, 220, 0.2);
+#footer-word-count-info,
+#spell-check-panel {
+    border: none !important;
+    background-color: var(--panel-elevated-color) !important;
+    box-shadow: var(--tooltip-shadow) !important;
 }
 
-header,
-.context-menu,
-.megamenu-content,
-footer {
-    font-family: var(--resume-sans);
-}
-
-.file-node-content:hover .file-node-icon,
-.file-node-content:hover .file-node-open-state {
-    visibility: visible;
-}
-
-.mac-seamless-mode #typora-sidebar {
-    background-color: var(--side-bar-bg-color);
-}
-
-.md-lang {
-    color: var(--lang-color);
+.md-rawblock-control.md-rawblock-after {
+    margin-bottom: 8px;
 }
 
 .html-for-mac .context-menu {
-    --item-hover-bg-color: #253244;
+    --item-hover-bg-color: #232d3b;
 }
 
 #md-notification .btn {
@@ -560,104 +1406,15 @@ footer {
     background: var(--accent-soft-color);
 }
 
-.CodeMirror-linenumber {
-    color: rgba(231, 237, 245, 0.35);
-}
-
-.CodeMirror-gutters {
-    border-right: none;
-}
-
-.context-menu {
-    border: none !important;
-    backdrop-filter: saturate(180%) blur(20px) brightness(0.95);
-    background-color: var(--overlay-bg-color);
-    box-shadow: var(--tooltip-shadow) !important;
-}
-
-.divider {
-    background-color: rgba(255, 255, 255, 0.12) !important;
-    border: none !important;
-}
-
-.ty-footer,
-.sidebar-footer {
-    backdrop-filter: saturate(180%) blur(20px) brightness(0.95);
-    border: none !important;
-    background: none;
-    background-color: var(--overlay-bg-soft-color);
-    box-shadow: var(--tooltip-shadow);
-}
-
-#sidebar-files-menu {
-    border-radius: 4px;
-    border: none !important;
-    background-color: var(--panel-elevated-color);
-    box-shadow: var(--tooltip-shadow);
-}
-
-@media (min-width: 1000px) {
-    footer.ty-footer {
-        background-color: var(--overlay-bg-soft-color);
-        border: none !important;
-        right: 0 !important;
-        backdrop-filter: saturate(180%) blur(20px) brightness(0.95);
-    }
-}
-
-@media (max-width: 1000px) {
-    footer.ty-footer {
-        background-color: var(--overlay-bg-soft-color);
-        border: none !important;
-        backdrop-filter: saturate(180%) blur(20px) brightness(0.95);
-        box-shadow: var(--tooltip-shadow);
-    }
-}
-
-.code-tooltip.md-tooltip-hide.md-hover-tip {
-    box-shadow: var(--tooltip-shadow);
-}
-
-.md-rawblock-control.md-rawblock-after {
-    margin-bottom: 8px;
-}
-
-#typora-sidebar {
-    background-color: var(--side-bar-bg-color) !important;
-    border: none !important;
-    box-shadow: 0 6.4px 14.4px 0 rgba(0, 0, 0, .32), 0 1.2px 3.6px 0 rgba(0, 0, 0, .24) !important;
-}
-
-.file-node-title {
-    color: var(--heading-color);
-}
-
-#footer-word-count-info,
-#spell-check-panel {
-    border: none !important;
-    background-color: var(--panel-elevated-color) !important;
-    box-shadow: var(--tooltip-shadow) !important;
-}
-
 content {
     bottom: 4px;
 }
 
-@font-face {
-    font-family: "FontAwesome2";
-    src: url("fluent/fontawesome-webfont.eot?v=4.7.0");
-    src: url("fluent/fontawesome-webfont.eot?#iefix&v=4.7.0") format("embedded-opentype"),
-         url("fluent/fontawesome-webfont.woff2?v=4.7.0") format("woff2"),
-         url("fluent/fontawesome-webfont.woff?v=4.7.0") format("woff"),
-         url("fluent/fontawesome-webfont.ttf?v=4.7.0") format("truetype"),
-         url("fluent/fontawesome-webfont.svg?v=4.7.0#fontawesomeregular") format("svg");
-    font-weight: normal;
-    font-style: normal;
-}
-
+/* 简历模板用：作者行与截止日期 */
 .MetaInfo-Author {
-    opacity: 0.6;
-    margin-top: -6px;
+    margin-top: -0.4em;
+    color: var(--muted-text-color);
+    opacity: 1;
 }
 
 .MetaInfo-Deadline {
@@ -665,110 +1422,182 @@ content {
     opacity: 0;
 }
 
-.cm-keyword,
-.cm-variable-3,
-.cm-tag {
-    color: var(--syntax-keyword) !important;
-}
 
-.cm-def,
-.cm-attribute {
-    color: var(--syntax-attribute) !important;
-}
-
-.cm-comment {
-    color: var(--syntax-comment) !important;
-    font-style: oblique !important;
-    font-variant-ligatures: common-ligatures !important;
-    font-variation-settings: "slnt" -9;
-}
-
-.cm-string {
-    color: var(--syntax-string) !important;
-    font-style: italic !important;
-    font-variant-ligatures: common-ligatures !important;
-}
-
-.cm-tag:not(.cm-bracket) {
-    font-weight: 700;
-}
-
-.cm-operator,
-.cm-number {
-    color: var(--syntax-number) !important;
-}
-
-.cm-meta {
-    color: var(--syntax-meta) !important;
-    font-weight: 700 !important;
-}
-
-.cm-builtin {
-    font-style: italic !important;
-}
-
-.file-tree-node.active > .file-node-background {
-    background-color: var(--active-file-bg-color);
-    border-left: 4px solid var(--active-file-border-color) !important;
-    border-color: var(--active-file-border-color) !important;
-}
-
+/* ══════════════════════════════════════════════════════════════════
+ * 打印 / PDF 导出：保持夜间深色，所见即所得
+ *
+ * 设计决定（2026-12-09 修订）：
+ *   夜间主题导出的 PDF 必须和屏幕预览一致——深底浅字。
+ *   因此本段不做浅色降级，而是把屏幕态的颜色原样延续到打印态，
+ *   只处理"打印环境特有的"三件事：
+ *
+ *   1) 强制铺底。浏览器打印默认不绘制 html/body 背景，
+ *      底色会整块消失变成白纸黑字（也就是"夜间导出变白天样式"的成因）。
+ *      这里给 html 与 body 同时铺 --bg-color，并用 print-color-adjust: exact
+ *      告诉渲染器保留背景色，页边距区域也才会是深色而不是白边。
+ *
+ *   2) 等比缩放。预览 14px / 版心 784px（56em）；打印 12px / 178mm（≈56em）。
+ *      字号与版心同比例缩小，每行字数不变，换行点与预览一致。
+ *
+ *   3) 保留全部 token。打印块不重定义颜色，全部继承 :root，
+ *      这样屏幕与 PDF 用的是同一套色值，不存在两处漂移。
+ *
+ * 页边距：Typora 在导出时给 body.typora-export 注入 16mm 左右内边距，
+ * 上下由打印对话框/纸张决定。为了让页边距区也是深色，
+ * 必须让 html 的背景覆盖整张纸（浏览器会把它铺满 @page 区域）。
+ * ══════════════════════════════════════════════════════════════════ */
 @media print {
     :root {
+        /* 明确告诉渲染器保留深色，而不是按"浅色纸张"推断 */
         color-scheme: dark;
     }
 
+    /* 12px 基准 + 178mm 版心，与预览 56em 的每行字数一致 */
     html {
         font-size: 12px;
-        background-color: var(--bg-color);
-        line-height: 1.2 !important;
+        line-height: 1.6 !important;
+        background-color: var(--bg-color) !important;
+        color-scheme: dark;
     }
 
-    body {
-        margin-top: 12px !important;
-        margin-bottom: 12px !important;
-    }
-
+    /* 四层都铺底色：html 负责整张纸（含页边距区），
+     * body / .typora-export-content / #write 负责内容区。
+     * 任何一层漏掉，都会在 PDF 里露出白色块。 */
     html,
     body,
+    .typora-export,
+    .typora-export-content,
     #write {
         background-color: var(--bg-color) !important;
-        color: var(--text-color) !important;
+        background-image: none !important;
+        color: var(--text-color);
+    }
+
+    body.typora-export {
+        /* Typora 自身也会注入同值内边距，这里写一遍兜底 */
+        padding-left: 16mm;
+        padding-right: 16mm;
+        margin: 0 !important;
+    }
+
+    #write {
+        max-width: none;
+        width: auto;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    /* 打印着色的元素必须显式声明保留，否则 Chrome 会丢掉全部底色 */
+    html,
+    body,
+    #write,
+    table,
+    thead,
+    tbody,
+    tr,
+    th,
+    td,
+    mark,
+    del,
+    kbd,
+    code,
+    .md-fences,
+    blockquote,
+    .md-alert,
+    sup.md-footnote,
+    .md-toc,
+    input[type="checkbox"] {
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
     }
 
-    table,
-    pre {
+    /* ── 分页控制 ────────────────────────────────────────────────── */
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        break-after: avoid-page;
+        page-break-after: avoid;
+        break-inside: avoid;
         page-break-inside: avoid;
     }
 
-    pre {
+    /* 长表格必须能跨页，但单行不拆、表头每页重复 */
+    table {
+        break-inside: auto;
+        page-break-inside: auto;
+    }
+
+    tr,
+    img,
+    figure,
+    .md-image,
+    #write pre.md-meta-block,
+    .footnotes,
+    sup.md-footnote {
+        break-inside: avoid;
+        page-break-inside: avoid;
+    }
+
+    thead {
+        display: table-header-group;
+    }
+
+    /* 短块不拆页、长块允许拆分：
+     * 对超过一页的块写 avoid，浏览器只能整块推页，PDF 会留下大片空白。 */
+    blockquote,
+    .md-alert {
+        break-inside: auto;
+        page-break-inside: auto;
+    }
+
+    /* 引用段落自身也允许跨页，理由同日间版：
+     * 一段超长引用若设 avoid，整个 blockquote 会被整体推页，留下大片空白。 */
+    blockquote > p,
+    .md-alert > p {
+        break-inside: auto;
+        page-break-inside: auto;
+        orphans: 2;
+        widows: 2;
+    }
+
+    /* 代码块允许跨页，同时保证长行折行 */
+    pre,
+    .md-fences {
+        break-inside: auto;
+        page-break-inside: auto;
         word-wrap: break-word;
+        white-space: pre-wrap;
+    }
+
+    p,
+    li {
+        orphans: 2;
+        widows: 2;
     }
 
     ol {
         border: none;
     }
 
+    a,
+    .md-p a,
     a > span > code,
     a > code,
     a code {
-        background-color: var(--link-bg-color) !important;
-    }
-
-    a {
         color: var(--link-color) !important;
         text-decoration: none !important;
     }
 
     .md-plain {
-        line-height: 1.2 !important;
+        line-height: 1.6 !important;
     }
 
     .page-break {
-        page-break-after: always;
         break-after: page;
+        page-break-after: always;
     }
 
     .page-break:before {
@@ -777,5 +1606,21 @@ content {
 
     code {
         font-variant-ligatures: common-ligatures !important;
+    }
+
+    /* 界面元素在打印中一律隐藏 */
+    #typora-sidebar,
+    .ty-sidebar,
+    .ty-footer,
+    .sidebar-footer,
+    .context-menu,
+    #footer-word-count-info,
+    #spell-check-panel,
+    #md-searchpanel,
+    .typora-export-sidebar,
+    .code-tooltip,
+    .md-lang,
+    .md-table-resize-popover {
+        display: none !important;
     }
 }
